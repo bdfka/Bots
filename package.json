@@ -1,0 +1,20 @@
+{
+  "name": "minecraft-bot-control-panel",
+  "version": "2.0.0",
+  "private": true,
+  "description": "Local Mineflayer bot control panel with camera, follow and centered OCR",
+  "main": "snoser-gui.js",
+  "scripts": {
+    "start": "node snoser-gui.js"
+  },
+  "engines": {
+    "node": ">=18"
+  },
+  "dependencies": {
+    "mineflayer": "^4.28.0",
+    "mineflayer-pathfinder": "^2.4.5",
+    "minecraft-data": "^3.90.0",
+    "prismarine-viewer": "^1.32.0",
+    "tesseract.js": "^6.0.1"
+  }
+}
