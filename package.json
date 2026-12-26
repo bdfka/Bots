@@ -1,8 +1,8 @@
 {
-  "name": "minecraft-bot-control-panel",
+  "name": "tenesnoser",
   "version": "2.0.0",
   "private": true,
-  "description": "Local Mineflayer bot control panel with camera, follow and centered OCR",
+  "description": "TeneSnoser Minecraft bot control panel",
   "main": "snoser-gui.js",
   "scripts": {
     "start": "node snoser-gui.js"
