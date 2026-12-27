@@ -1,5 +1,5 @@
 # Copy to BlacksSnoser_config.txt and edit values.
-host=localhost
-port=25565
+host=195.58.152.21
+port=25792
 version=
 authtype=offline
