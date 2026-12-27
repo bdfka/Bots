@@ -10,7 +10,7 @@ const { createWorker } = require('tesseract.js');
 
 const APP_NAME = 'TeneSnoser';
 const HOST = '127.0.0.1', PORT = 3000;
-const config = { host: 'localhost', port: 25565, version: '', auth: 'offline' };
+const config = { host: '195.58.152.21', port: 25792, version: '', auth: 'offline' };
 const bots = new Map();
 let nextId = 1, logs = [], workerPromise = null;
 
@@ -32,7 +32,7 @@ function log(s) { const line = '[' + new Date().toLocaleTimeString() + '] ' + s;
 function get(id) { const b = bots.get(String(id)); if (!b || !b.bot) throw Error('Бот не найден или отключён.'); return b; }
 function pub(b) {
   const p = b.bot && b.bot.entity && b.bot.entity.position;
-  return { id:b.id, username:b.username, state:b.state, viewerPort:b.viewerPort, following:b.following,
+  return { id:b.id, username:b.username, state:b.state, viewerPort:b.viewerPort, viewerStatus:b.viewerStatus, following:b.following,
     position:p ? {x:+p.x.toFixed(1),y:+p.y.toFixed(1),z:+p.z.toFixed(1)} : null };
 }
 function stop(b) { try { b.bot.clearControlStates(); } catch {} try { b.bot.pathfinder.setGoal(null); } catch {} b.following=''; }
@@ -43,21 +43,21 @@ function connect(d) {
   if ([...bots.values()].some(b => b.username.toLowerCase() === username.toLowerCase() && b.state !== 'Отключён')) throw Error('Такой ник уже подключён.');
   if (!host || host.length > 253 || !Number.isInteger(port) || port < 1 || port > 65535) throw Error('Некорректный адрес или порт.');
   if (!['offline','microsoft'].includes(auth)) throw Error('Тип авторизации должен быть offline или microsoft.');
-  const id = String(nextId++), entry = {id,username,state:'Подключение…',bot:null,viewerPort:3001+Number(id),following:''};
+  const id = String(nextId++), entry = {id,username,state:'Подключение…',bot:null,viewerPort:31000+Number(id),viewerStatus:'Ожидание появления в мире',following:''};
   bots.set(id,entry);
   const opts = {host,port,username,auth}; if (version) opts.version=version;
   log('#'+id+' '+username+': подключение к '+host+':'+port);
   const bot = mineflayer.createBot(opts); entry.bot=bot; bot.loadPlugin(pathfinder);
   bot.on('login',()=>{entry.state='Авторизация';log('#'+id+': login');});
-  bot.once('spawn',()=>{
+  bot.once('spawn',async()=>{
     entry.state='В сети'; log('#'+id+': появился в мире');
     try { bot.pathfinder.setMovements(new Movements(bot,require('minecraft-data')(bot.version))); } catch(e) { log('Pathfinder: '+e.message); }
-    try { startViewer(bot,{port:entry.viewerPort,firstPerson:true}); } catch(e) { log('Камера: '+e.message); }
+    try { await startViewer(bot,{port:entry.viewerPort,firstPerson:true,viewDistance:8}); entry.viewerStatus='Камера запущена'; log('#'+id+': камера доступна на http://127.0.0.1:'+entry.viewerPort); } catch(e) { entry.viewerStatus='Ошибка: '+e.message; log('#'+id+': камера не запустилась — '+e.message); }
   });
   bot.on('kicked',r=>log('#'+id+': кик — '+(typeof r==='string'?r:JSON.stringify(r))));
   bot.on('error',e=>log('#'+id+': '+e.message));
   bot.on('message',m=>log('#'+id+' ← '+m.toString()));
-  bot.on('end',r=>{entry.state='Отключён';entry.bot=null;entry.following='';log('#'+id+': соединение закрыто ('+(r||'без причины')+')');});
+  bot.on('end',r=>{entry.state='Отключён';entry.bot=null;entry.following='';entry.viewerStatus='Бот отключён';log('#'+id+': соединение закрыто ('+(r||'без причины')+')');});
   return pub(entry);
 }
 function disconnect(id) {
